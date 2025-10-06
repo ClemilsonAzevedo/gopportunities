@@ -1,0 +1,65 @@
+package handler
+
+import "fmt"
+
+// Function to validade field
+func errParamIsRequired(name, typ string) error {
+	return fmt.Errorf("param: %s (type: %s) is Required", name, typ)
+}
+
+// CreateOpening
+type CreateOpeningRequest struct {
+	Role     string `json:"role"`
+	Company  string `json:"company"`
+	Location string `json:"location"`
+	Remote   *bool  `json:"remote"`
+	Link     string `json:"link"`
+	Salary   int64  `json:"salary"`
+}
+
+// Validate the request fields
+func (r *CreateOpeningRequest) Validate() error {
+	if r.Company != "" || r.Role != "" || r.Location != "" || r.Link != "" || r.Salary <= 0 && r.Remote != nil {
+		return nil
+	}
+	if r.Role == "" {
+		return errParamIsRequired("role", "string")
+	}
+	if r.Company == "" {
+		return errParamIsRequired("company", "string")
+	}
+	if r.Location == "" {
+		return errParamIsRequired("location", "string")
+	}
+	if r.Link == "" {
+		return errParamIsRequired("link", "string")
+	}
+	if r.Salary <= 0 {
+		return errParamIsRequired("salary", "int64")
+	}
+	if r.Remote == nil {
+		return errParamIsRequired("remote", "bool")
+	}
+
+	return nil
+}
+
+// Update Opening
+type UpdateOpeningRequest struct {
+	Role     string `json:"role"`
+	Company  string `json:"company"`
+	Location string `json:"location"`
+	Remote   *bool  `json:"remote"`
+	Link     string `json:"link"`
+	Salary   int64  `json:"salary"`
+}
+
+// Validate the request fields
+func (r *UpdateOpeningRequest) Validate() error {
+	//if any field is provided
+	if r.Company != "" || r.Role != "" || r.Location != "" || r.Link != "" || r.Salary > 0 || r.Remote != nil {
+		return nil
+	}
+
+	return fmt.Errorf("at least one valid field must be provided")
+}
