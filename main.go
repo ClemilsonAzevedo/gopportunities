@@ -1,3 +1,9 @@
+// Goportunities API oferece operações REST para gerenciar oportunidades de emprego.
+//
+// @title Goportunities API
+// @version 1.0
+// @description API REST para cadastro, consulta, atualização e exclusão de oportunidades de emprego.
+// @BasePath /api/v1
 package main
 
 import (

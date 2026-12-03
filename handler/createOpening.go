@@ -9,15 +9,15 @@ import (
 
 // @BasePath /api/v1
 
-// @Summary Create opening
-// @Description Create a new job opening
+// @Summary Criar oportunidade
+// @Description Cadastra uma oportunidade de emprego.
 // @Tags openings
 // @Accept json
 // @Produce json
-// @Param request body CreateOpeningRequest true "Request Body"
-// @Success 200 {object} CreatingOpeningResponse
-// @Failure 400 {object} ErrorResponse
-// @Failure 500 {object} ErrorResponse
+// @Param request body CreateOpeningRequest true "Dados da oportunidade"
+// @Success 200 {object} SuccessOpeningResponse
+// @Failure 400 {object} ErrorResponse "Requisição inválida"
+// @Failure 500 {object} ErrorResponse "Erro ao persistir a oportunidade"
 // @Router /opening [post]
 func CreateOpeningHandler(ctx *gin.Context) {
 	request := CreateOpeningRequest{}

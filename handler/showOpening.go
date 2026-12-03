@@ -8,6 +8,16 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// @Summary Consultar oportunidade
+// @Description Retorna uma oportunidade pelo identificador.
+// @Tags openings
+// @Produce json
+// @Param id query int true "Identificador da oportunidade"
+// @Success 200 {object} SuccessOpeningResponse
+// @Failure 400 {object} ErrorResponse "Identificador obrigatório"
+// @Failure 404 {object} ErrorResponse "Oportunidade não encontrada"
+// @Failure 500 {object} ErrorResponse "Erro ao consultar a oportunidade"
+// @Router /opening [get]
 func ShowOpeningHandler(ctx *gin.Context) {
 	id := ctx.Query("id")
 

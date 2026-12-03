@@ -8,6 +8,16 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// @Summary Excluir oportunidade
+// @Description Exclui logicamente uma oportunidade pelo identificador.
+// @Tags openings
+// @Produce json
+// @Param id query int true "Identificador da oportunidade"
+// @Success 200 {object} SuccessOpeningResponse
+// @Failure 400 {object} ErrorResponse "Identificador obrigatório"
+// @Failure 404 {object} ErrorResponse "Oportunidade não encontrada"
+// @Failure 500 {object} ErrorResponse "Erro ao excluir a oportunidade"
+// @Router /opening [delete]
 func DeleteOpeningHandler(ctx *gin.Context) {
 	id := ctx.Query("id")
 

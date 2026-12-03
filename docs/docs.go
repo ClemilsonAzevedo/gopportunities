@@ -16,8 +16,53 @@ const docTemplate = `{
     "basePath": "{{.BasePath}}",
     "paths": {
         "/opening": {
-            "post": {
-                "description": "Create a new job opening",
+            "get": {
+                "description": "Retorna uma oportunidade pelo identificador.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "openings"
+                ],
+                "summary": "Consultar oportunidade",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Identificador da oportunidade",
+                        "name": "id",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handler.SuccessOpeningResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Identificador obrigatório",
+                        "schema": {
+                            "$ref": "#/definitions/handler.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Oportunidade não encontrada",
+                        "schema": {
+                            "$ref": "#/definitions/handler.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Erro ao consultar a oportunidade",
+                        "schema": {
+                            "$ref": "#/definitions/handler.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "description": "Atualiza os campos informados de uma oportunidade existente.",
                 "consumes": [
                     "application/json"
                 ],
@@ -27,10 +72,67 @@ const docTemplate = `{
                 "tags": [
                     "openings"
                 ],
-                "summary": "Create opening",
+                "summary": "Atualizar oportunidade",
                 "parameters": [
                     {
-                        "description": "Request Body",
+                        "type": "integer",
+                        "description": "Identificador da oportunidade",
+                        "name": "id",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "description": "Campos a atualizar",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handler.UpdateOpeningRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handler.SuccessOpeningResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Requisição inválida ou identificador ausente",
+                        "schema": {
+                            "$ref": "#/definitions/handler.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Oportunidade não encontrada",
+                        "schema": {
+                            "$ref": "#/definitions/handler.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Erro ao atualizar a oportunidade",
+                        "schema": {
+                            "$ref": "#/definitions/handler.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "Cadastra uma oportunidade de emprego.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "openings"
+                ],
+                "summary": "Criar oportunidade",
+                "parameters": [
+                    {
+                        "description": "Dados da oportunidade",
                         "name": "request",
                         "in": "body",
                         "required": true,
@@ -43,17 +145,88 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/handler.CreatingOpeningResponse"
+                            "$ref": "#/definitions/handler.SuccessOpeningResponse"
                         }
                     },
                     "400": {
-                        "description": "Bad Request",
+                        "description": "Requisição inválida",
                         "schema": {
                             "$ref": "#/definitions/handler.ErrorResponse"
                         }
                     },
                     "500": {
-                        "description": "Internal Server Error",
+                        "description": "Erro ao persistir a oportunidade",
+                        "schema": {
+                            "$ref": "#/definitions/handler.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "description": "Exclui logicamente uma oportunidade pelo identificador.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "openings"
+                ],
+                "summary": "Excluir oportunidade",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Identificador da oportunidade",
+                        "name": "id",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handler.SuccessOpeningResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Identificador obrigatório",
+                        "schema": {
+                            "$ref": "#/definitions/handler.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Oportunidade não encontrada",
+                        "schema": {
+                            "$ref": "#/definitions/handler.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Erro ao excluir a oportunidade",
+                        "schema": {
+                            "$ref": "#/definitions/handler.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/openings": {
+            "get": {
+                "description": "Retorna as oportunidades não excluídas logicamente.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "openings"
+                ],
+                "summary": "Listar oportunidades",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handler.SuccessOpeningsResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Erro ao consultar as oportunidades",
                         "schema": {
                             "$ref": "#/definitions/handler.ErrorResponse"
                         }
@@ -63,6 +236,18 @@ const docTemplate = `{
         }
     },
     "definitions": {
+        "gorm.DeletedAt": {
+            "type": "object",
+            "properties": {
+                "Time": {
+                    "type": "string"
+                },
+                "Valid": {
+                    "description": "Valid is true if Time is not NULL",
+                    "type": "boolean"
+                }
+            }
+        },
         "handler.CreateOpeningRequest": {
             "type": "object",
             "properties": {
@@ -86,17 +271,6 @@ const docTemplate = `{
                 }
             }
         },
-        "handler.CreatingOpeningResponse": {
-            "type": "object",
-            "properties": {
-                "data": {
-                    "$ref": "#/definitions/schemas.OpeningResponse"
-                },
-                "message": {
-                    "type": "string"
-                }
-            }
-        },
         "handler.ErrorResponse": {
             "type": "object",
             "properties": {
@@ -108,20 +282,36 @@ const docTemplate = `{
                 }
             }
         },
-        "schemas.OpeningResponse": {
+        "handler.SuccessOpeningResponse": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/schemas.Opening"
+                },
+                "message": {
+                    "type": "string"
+                }
+            }
+        },
+        "handler.SuccessOpeningsResponse": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/schemas.Opening"
+                    }
+                },
+                "message": {
+                    "type": "string"
+                }
+            }
+        },
+        "handler.UpdateOpeningRequest": {
             "type": "object",
             "properties": {
                 "company": {
                     "type": "string"
-                },
-                "created_at": {
-                    "type": "string"
-                },
-                "deleted_at": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "integer"
                 },
                 "link": {
                     "type": "string"
@@ -137,8 +327,41 @@ const docTemplate = `{
                 },
                 "salary": {
                     "type": "integer"
+                }
+            }
+        },
+        "schemas.Opening": {
+            "type": "object",
+            "properties": {
+                "Company": {
+                    "type": "string"
                 },
-                "updated_at": {
+                "CreatedAt": {
+                    "type": "string"
+                },
+                "DeletedAt": {
+                    "$ref": "#/definitions/gorm.DeletedAt"
+                },
+                "ID": {
+                    "type": "integer"
+                },
+                "Link": {
+                    "type": "string"
+                },
+                "Location": {
+                    "type": "string"
+                },
+                "Remote": {
+                    "type": "boolean"
+                },
+                "Role": {
+                    "type": "string"
+                },
+                "Salary": {
+                    "type": "integer",
+                    "format": "int64"
+                },
+                "UpdatedAt": {
                     "type": "string"
                 }
             }
@@ -148,12 +371,12 @@ const docTemplate = `{
 
 // SwaggerInfo holds exported Swagger Info so clients can modify it
 var SwaggerInfo = &swag.Spec{
-	Version:          "",
+	Version:          "1.0",
 	Host:             "",
-	BasePath:         "",
+	BasePath:         "/api/v1",
 	Schemes:          []string{},
-	Title:            "",
-	Description:      "",
+	Title:            "Goportunities API",
+	Description:      "API REST para cadastro, consulta, atualização e exclusão de oportunidades de emprego.",
 	InfoInstanceName: "swagger",
 	SwaggerTemplate:  docTemplate,
 	LeftDelim:        "{{",

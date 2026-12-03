@@ -8,6 +8,18 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// @Summary Atualizar oportunidade
+// @Description Atualiza os campos informados de uma oportunidade existente.
+// @Tags openings
+// @Accept json
+// @Produce json
+// @Param id query int true "Identificador da oportunidade"
+// @Param request body UpdateOpeningRequest true "Campos a atualizar"
+// @Success 200 {object} SuccessOpeningResponse
+// @Failure 400 {object} ErrorResponse "Requisição inválida ou identificador ausente"
+// @Failure 404 {object} ErrorResponse "Oportunidade não encontrada"
+// @Failure 500 {object} ErrorResponse "Erro ao atualizar a oportunidade"
+// @Router /opening [put]
 func UpdateOpeningHandler(ctx *gin.Context) {
 	request := UpdateOpeningRequest{}
 

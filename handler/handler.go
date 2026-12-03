@@ -21,7 +21,12 @@ type ErrorResponse struct {
 	ErrorCode int    `json:"errorCode"`
 }
 
-type CreatingOpeningResponse struct {
-	Message string                  `json:"message"`
-	Data    schemas.OpeningResponse `json:"data"`
+type SuccessOpeningResponse struct {
+	Message string          `json:"message"`
+	Data    schemas.Opening `json:"data"`
+}
+
+type SuccessOpeningsResponse struct {
+	Message string            `json:"message"`
+	Data    []schemas.Opening `json:"data"`
 }

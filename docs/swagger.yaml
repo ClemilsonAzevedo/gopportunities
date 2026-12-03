@@ -1,4 +1,13 @@
+basePath: /api/v1
 definitions:
+  gorm.DeletedAt:
+    properties:
+      Time:
+        type: string
+      Valid:
+        description: Valid is true if Time is not NULL
+        type: boolean
+    type: object
   handler.CreateOpeningRequest:
     properties:
       company:
@@ -14,13 +23,6 @@ definitions:
       salary:
         type: integer
     type: object
-  handler.CreatingOpeningResponse:
-    properties:
-      data:
-        $ref: '#/definitions/schemas.OpeningResponse'
-      message:
-        type: string
-    type: object
   handler.ErrorResponse:
     properties:
       errorCode:
@@ -28,16 +30,26 @@ definitions:
       message:
         type: string
     type: object
-  schemas.OpeningResponse:
+  handler.SuccessOpeningResponse:
+    properties:
+      data:
+        $ref: '#/definitions/schemas.Opening'
+      message:
+        type: string
+    type: object
+  handler.SuccessOpeningsResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/schemas.Opening'
+        type: array
+      message:
+        type: string
+    type: object
+  handler.UpdateOpeningRequest:
     properties:
       company:
         type: string
-      created_at:
-        type: string
-      deleted_at:
-        type: string
-      id:
-        type: integer
       link:
         type: string
       location:
@@ -48,19 +60,105 @@ definitions:
         type: string
       salary:
         type: integer
-      updated_at:
+    type: object
+  schemas.Opening:
+    properties:
+      Company:
+        type: string
+      CreatedAt:
+        type: string
+      DeletedAt:
+        $ref: '#/definitions/gorm.DeletedAt'
+      ID:
+        type: integer
+      Link:
+        type: string
+      Location:
+        type: string
+      Remote:
+        type: boolean
+      Role:
+        type: string
+      Salary:
+        format: int64
+        type: integer
+      UpdatedAt:
         type: string
     type: object
 info:
   contact: {}
+  description: API REST para cadastro, consulta, atualização e exclusão de oportunidades
+    de emprego.
+  title: Goportunities API
+  version: "1.0"
 paths:
   /opening:
+    delete:
+      description: Exclui logicamente uma oportunidade pelo identificador.
+      parameters:
+      - description: Identificador da oportunidade
+        in: query
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler.SuccessOpeningResponse'
+        "400":
+          description: Identificador obrigatório
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "404":
+          description: Oportunidade não encontrada
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "500":
+          description: Erro ao excluir a oportunidade
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+      summary: Excluir oportunidade
+      tags:
+      - openings
+    get:
+      description: Retorna uma oportunidade pelo identificador.
+      parameters:
+      - description: Identificador da oportunidade
+        in: query
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler.SuccessOpeningResponse'
+        "400":
+          description: Identificador obrigatório
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "404":
+          description: Oportunidade não encontrada
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "500":
+          description: Erro ao consultar a oportunidade
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+      summary: Consultar oportunidade
+      tags:
+      - openings
     post:
       consumes:
       - application/json
-      description: Create a new job opening
+      description: Cadastra uma oportunidade de emprego.
       parameters:
-      - description: Request Body
+      - description: Dados da oportunidade
         in: body
         name: request
         required: true
@@ -72,16 +170,71 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/handler.CreatingOpeningResponse'
+            $ref: '#/definitions/handler.SuccessOpeningResponse'
         "400":
-          description: Bad Request
+          description: Requisição inválida
           schema:
             $ref: '#/definitions/handler.ErrorResponse'
         "500":
-          description: Internal Server Error
+          description: Erro ao persistir a oportunidade
           schema:
             $ref: '#/definitions/handler.ErrorResponse'
-      summary: Create opening
+      summary: Criar oportunidade
+      tags:
+      - openings
+    put:
+      consumes:
+      - application/json
+      description: Atualiza os campos informados de uma oportunidade existente.
+      parameters:
+      - description: Identificador da oportunidade
+        in: query
+        name: id
+        required: true
+        type: integer
+      - description: Campos a atualizar
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.UpdateOpeningRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler.SuccessOpeningResponse'
+        "400":
+          description: Requisição inválida ou identificador ausente
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "404":
+          description: Oportunidade não encontrada
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "500":
+          description: Erro ao atualizar a oportunidade
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+      summary: Atualizar oportunidade
+      tags:
+      - openings
+  /openings:
+    get:
+      description: Retorna as oportunidades não excluídas logicamente.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler.SuccessOpeningsResponse'
+        "500":
+          description: Erro ao consultar as oportunidades
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+      summary: Listar oportunidades
       tags:
       - openings
 swagger: "2.0"

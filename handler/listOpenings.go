@@ -7,6 +7,13 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// @Summary Listar oportunidades
+// @Description Retorna as oportunidades não excluídas logicamente.
+// @Tags openings
+// @Produce json
+// @Success 200 {object} SuccessOpeningsResponse
+// @Failure 500 {object} ErrorResponse "Erro ao consultar as oportunidades"
+// @Router /openings [get]
 func ListOpeningHandler(ctx *gin.Context) {
 	openings := []schemas.Opening{}
 
